@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#171310">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/static/img/icon-192.png">
+<title>Tela do Dono — Bar do Zé</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#171310;color:#f5ead9;font-size:18px}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+  header{text-align:center;padding:18px 0 8px}
+  header h1{color:#f2c14e;font-size:30px}
+  .aviso-login{background:#3a2a10;border:2px solid #d9a441;color:#f2d492;border-radius:14px;
+    padding:12px 14px;margin:12px 0;font-size:16px;line-height:1.45}
+  .abas{display:flex;gap:8px;margin:16px 0}
+  .abas button{flex:1;padding:16px 6px;border-radius:14px;border:2px solid #d9a441;background:transparent;
+    color:#f2c14e;font-size:18px;font-weight:800;cursor:pointer}
+  .abas button.ativa{background:#d9a441;color:#241708}
+  .pedido{background:#241b12;border:2px solid #4a3820;border-radius:18px;padding:16px;margin-bottom:14px}
+  .pedido.novo{border-color:#2e9e4f;box-shadow:0 0 0 3px rgba(46,158,79,.35)}
+  .pedido .topo{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .pedido .numero{font-size:26px;font-weight:800;color:#f2c14e}
+  .selo{font-size:15px;font-weight:800;border-radius:999px;padding:6px 14px}
+  .selo.aguardando_pix,.selo.aguardando_cartao{background:#8a6d1a;color:#fff}
+  .selo.pago{background:#2e9e4f;color:#fff}
+  .selo.preparando{background:#b35c1e;color:#fff}
+  .selo.entregue{background:#4a4a4a;color:#fff}
+  .selo.cancelado{background:#8f1d1d;color:#fff}
+  .quem{font-size:20px;font-weight:700;margin-top:8px}
+  .quem a{color:#7dd87d;text-decoration:none}
+  .itens{margin:10px 0;line-height:1.6}
+  .total{font-size:24px;font-weight:800;color:#7dd87d}
+  .pagto-info{color:#d8c7a8;font-size:16px;margin-top:4px;line-height:1.5}
+  .acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .acoes button{flex:1;min-width:150px;padding:18px 10px;border:none;border-radius:14px;
+    font-size:19px;font-weight:800;cursor:pointer}
+  .btn-confirmar{background:#2e9e4f;color:#fff}
+  .btn-preparando{background:#b35c1e;color:#fff}
+  .btn-entregue{background:#d9a441;color:#241708}
+  .btn-cancelar{background:#4a2020;color:#ffb3b3}
+  .vazio{text-align:center;color:#d8c7a8;padding:40px 0;font-size:19px}
+  label{display:block;font-weight:700;margin:16px 0 6px}
+  input,select,textarea{width:100%;padding:14px;border-radius:12px;border:2px solid #4a3820;
+    background:#241b12;color:#f5ead9;font-size:18px}
+  .ajuda{color:#c9b48d;font-size:15px;line-height:1.5;margin-top:6px}
+  h2{color:#f2c14e;margin:26px 0 6px;font-size:24px}
+  .btn-salvar{width:100%;background:#2e9e4f;color:#fff;border:none;border-radius:14px;
+    padding:18px;font-size:20px;font-weight:800;cursor:pointer;margin-top:20px}
+  .btn-secundario{width:100%;background:transparent;color:#f2c14e;border:2px solid #d9a441;
+    border-radius:14px;padding:15px;font-size:18px;font-weight:700;cursor:pointer;margin-top:12px}
+  .produto-linha{display:flex;gap:12px;align-items:center;background:#241b12;border:1px solid #4a3820;
+    border-radius:14px;padding:12px;margin-bottom:10px}
+  .produto-linha img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#3a2a18}
+  .produto-linha .info{flex:1}
+  .produto-linha button{padding:12px 14px;border-radius:10px;border:none;font-weight:800;cursor:pointer;font-size:16px}
+  .msg{border-radius:12px;padding:13px;margin-top:14px;display:none;font-size:17px;line-height:1.45}
+  .msg.ok{background:#1c2b1a;border:2px solid #2e9e4f;color:#a8e6a8}
+  .msg.erro{background:#3a1414;border:2px solid #8f1d1d;color:#ffb3b3}
+  .check{display:flex;gap:12px;align-items:center;margin-top:14px;font-weight:700}
+  .check input{width:26px;height:26px}
+  #qr-mesa{width:240px;height:240px;background:#fff;border-radius:16px;padding:10px;display:block;margin:14px auto}
+  .resumo-dia{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+  .resumo-dia .cartao{background:#241b12;border:2px solid #4a3820;border-radius:16px;padding:14px 8px;text-align:center}
+  .resumo-dia .num{font-size:28px;font-weight:900;color:#f2c14e}
+  .resumo-dia .rot{font-size:14px;color:#d8c7a8;font-weight:700}
+  .resumo-dia .verde{color:#7dd87d}
+  .anti-calote{background:#3a1414;border:3px solid #e0a100;border-radius:16px;padding:14px 16px;
+    margin:12px 0;font-size:19px;line-height:1.5;font-weight:700}
+  .codigo{font-size:34px;font-weight:900;letter-spacing:4px;color:#f2c14e;background:#171310;
+    border:2px dashed #d9a441;border-radius:14px;padding:8px 14px;display:inline-block;margin-top:8px}
+  .conferencia{background:#171310;border:3px solid #e0a100;border-radius:16px;padding:16px;margin-top:14px;line-height:1.6;font-size:19px}
+  .conferencia .valor-grande{font-size:34px;font-weight:900;color:#f2c14e}
+  .conferencia input[type=text]{text-transform:uppercase;letter-spacing:4px;font-size:26px;font-weight:900;text-align:center}
+  .selo{font-size:18px;padding:10px 18px}
+  .pedido .numero{font-size:34px}
+  h2.secao{color:#f2c14e;font-size:26px;margin:24px 0 12px}
+  .estoque-linha{background:#241b12;border:2px solid #4a3820;border-radius:16px;padding:14px;margin-bottom:12px}
+  .estoque-linha.baixo{border-color:#e0a100}
+  .estoque-linha.esgotado{border-color:#8f1d1d}
+  .estoque-topo{display:flex;gap:12px;align-items:center}
+  .estoque-topo img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#fff}
+  .estoque-qtd{font-size:30px;font-weight:900;color:#7dd87d}
+  .estoque-qtd.zero{color:#ffb3b3}
+  .selo-estoque{font-weight:900;border-radius:999px;padding:5px 12px;font-size:15px}
+  .selo-estoque.baixo{background:#8a6d1a;color:#fff}
+  .selo-estoque.esgotado{background:#8f1d1d;color:#fff}
+  .estoque-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .estoque-acoes .bloco{background:#171310;border:1px solid #4a3820;border-radius:12px;padding:10px}
+  .estoque-acoes label{margin:0 0 6px;font-size:15px}
+  .estoque-acoes button{width:100%;padding:14px 8px;border:none;border-radius:12px;font-size:17px;font-weight:800;cursor:pointer;margin-top:8px}
+  .btn-caixa{background:#2e9e4f;color:#fff}
+  .btn-unidade{background:#d9a441;color:#241708}
+  .btn-ajuste{background:#4a3820;color:#f5ead9}
+  .vendas-box{background:#241b12;border:2px solid #2e9e4f;border-radius:16px;padding:16px;margin:14px 0}
+  .vendas-datas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .vendas-box .btn-imprimir{width:100%;background:#2e9e4f;color:#fff;border:none;border-radius:14px;
+    padding:20px;font-size:22px;font-weight:900;cursor:pointer;margin-top:14px}
+  .vendas-box .btn-pdf{width:100%;background:#d9a441;color:#241708;border:none;border-radius:14px;
+    padding:16px;font-size:18px;font-weight:800;cursor:pointer;margin-top:10px}
+  .btn-lista-compra{width:100%;background:#2e9e4f;color:#fff;border:none;border-radius:16px;
+    padding:22px;font-size:24px;font-weight:900;cursor:pointer;margin:16px 0 6px}
+  .compra-grupo{background:#241b12;border:3px solid #2e9e4f;border-radius:18px;padding:16px;margin:14px 0}
+  .compra-grupo h3{color:#7dd87d;font-size:24px;margin-bottom:8px}
+  .compra-item{background:#171310;border:1px solid #4a3820;border-radius:14px;padding:12px;margin-bottom:10px;line-height:1.55}
+  .compra-item .comprar{font-size:22px;font-weight:900;color:#7dd87d}
+  .compra-item input{width:110px;display:inline-block;padding:10px;font-size:20px;font-weight:800;text-align:center}
+  .compra-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .compra-acoes button,.compra-acoes a{padding:16px 8px;border:none;border-radius:14px;font-size:17px;
+    font-weight:800;cursor:pointer;text-align:center;text-decoration:none}
+  .btn-whats{background:#25d366;color:#12351f}
+  .btn-copiar{background:#d9a441;color:#241708}
+  .btn-imprimir-lista{background:#4a3820;color:#f5ead9}
+  .btn-entrada{grid-column:1/-1;background:#2e9e4f;color:#fff;font-size:20px!important;padding:20px 8px!important}
+  .btn-entrada:disabled{opacity:.45}
+  .mesas-box{background:#241b12;border:3px solid #2e9e4f;border-radius:18px;padding:16px;margin:14px 0}
+  .mesas-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+  .mesa-card{border-radius:16px;padding:14px;border:2px solid #4a3820;background:#171310;line-height:1.45}
+  .mesa-card.ativa{border-color:#2e9e4f;background:#142b1a;box-shadow:0 0 0 2px rgba(46,158,79,.3)}
+  .mesa-card .nome{font-size:24px;font-weight:900;color:#f2c14e}
+  .mesa-card .estado{font-weight:900;font-size:17px}
+  .mesa-card.ativa .estado{color:#7dd87d}
+  .mesa-card:not(.ativa) .estado{color:#c9b48d}
+  .mesa-card .detalhe{color:#d8c7a8;font-size:15px}
+  .cartoes-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .cartoes-acoes button{padding:17px 10px;border:none;border-radius:14px;font-size:18px;font-weight:900;cursor:pointer}
+  .btn-sair{background:#4a2020;color:#ffb3b3;border:2px solid #8f1d1d;border-radius:12px;
+    padding:12px 20px;font-size:17px;font-weight:900;cursor:pointer;margin-top:10px}
+  /* Notificação push neste aparelho: botão discreto, embaixo do som */
+  .push-linha{margin-top:10px}
+  .btn-push{width:100%;background:transparent;color:#f2c14e;border:2px solid #d9a441;
+    border-radius:14px;padding:13px 15px;font-size:16px;font-weight:700;cursor:pointer}
+  .btn-push.ativo{background:#1c2b1a;border-color:#2e9e4f;color:#a8e6a8}
+  .btn-push:disabled{opacity:.55;cursor:not-allowed}
+  #push-status{margin-top:6px}
+  /* Ajustes separados: Pix verde x Mercado Pago azulzão */
+  .bloco-ajuste{border-radius:20px;padding:18px 16px;margin:18px 0;border:3px solid}
+  .bloco-ajuste h2{margin-top:0}
+  .bloco-boteco{background:#241b12;border-color:#d9a441}
+  .bloco-pix{background:#0d2b1a;border-color:#00b7a5}
+  .bloco-pix h2{color:#2ee6a8}
+  .bloco-pix input{background:#0a1f14;border-color:#00b7a5}
+  .bloco-pix .btn-salvar{background:#00a86b}
+  .bloco-mp{background:#06283d;border-color:#009ee3}
+  .bloco-mp h2{color:#4fc3f7}
+  .bloco-mp input{background:#041c2c;border-color:#009ee3}
+  .bloco-mp .btn-salvar{background:#009ee3}
+  .bloco-mp .btn-secundario{color:#4fc3f7;border-color:#009ee3}
+  .bloco-mp .ajuda,.bloco-pix .ajuda{color:#d8e6d8}
+  .selo-mp{display:inline-block;background:#ffe600;color:#0a0080;font-weight:900;
+    border-radius:8px;padding:3px 10px;font-size:15px;vertical-align:middle}
+  .url-copiar{display:flex;gap:8px;margin-top:6px}
+  .url-copiar input{flex:1;font-size:15px}
+  .url-copiar button{background:#009ee3;color:#fff;border:none;border-radius:12px;
+    padding:0 18px;font-size:16px;font-weight:900;cursor:pointer}
+  .bloco-senha{background:#241b12;border-color:#8f1d1d}
+  .bloco-senha h2{color:#ffb3b3}
+  /* Nota de entrada (XML/PDF) dentro do Estoque */
+  .nota-box{background:#241b12;border:3px solid #d9a441;border-radius:18px;padding:16px;margin:14px 0}
+  .nota-box h3{color:#f2c14e;font-size:24px;margin-bottom:8px}
+  .btn-nota{width:100%;background:#d9a441;color:#241708;border:none;border-radius:16px;
+    padding:20px;font-size:22px;font-weight:900;cursor:pointer;margin-top:10px}
+  .btn-nota:disabled{opacity:.45}
+  .nota-item{background:#171310;border:1px solid #4a3820;border-radius:14px;padding:12px;margin-bottom:12px}
+  .nota-grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .nota-grade label{margin:10px 0 6px;font-size:15px}
+  .nota-aviso{background:#3a2a10;border:2px solid #e0a100;color:#f2d492;border-radius:12px;
+    padding:12px 14px;margin:10px 0;font-size:16px;line-height:1.5}
+  .foto-linha{background:#171310;border:1px solid #4a3820;border-radius:14px;padding:12px;margin-bottom:10px}
+  .foto-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .foto-acoes button{padding:14px 8px;border:none;border-radius:12px;font-size:17px;font-weight:800;cursor:pointer}
+  .nota-historico{font-size:16px;line-height:1.6;color:#d8c7a8;margin-top:10px}
+  .nota-historico a{color:#f2c14e;font-weight:800}
+  @media print{body{background:#fff;color:#000}.abas,header .aviso-login,.nao-imprime{display:none}}
+
+  /* Responsivo desktop (19/12/2026): só layout, mesma ordem/botões.
+     Celular igual; computador (>=1024px) container largo, listas em
+     grade e painéis lado a lado. Escopado em screen: impressão igual. */
+  @media screen and (min-width:641px) and (max-width:1023px){
+    .wrap{max-width:960px}
+    #lista-pedidos,#lista-estoque,#lista-produtos{
+      display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+    .pedido,.estoque-linha,.produto-linha{margin-bottom:0}
+  }
+  @media screen and (min-width:1024px){
+    .wrap{max-width:1280px;padding:20px 24px 64px}
+    header{padding:8px 0 4px}
+    #btn-som{width:auto;padding:15px 30px}
+    .btn-push{width:auto;padding:13px 30px}
+    .mesas-grade{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+    .resumo-dia{gap:14px}
+    .resumo-dia .cartao{padding:18px 10px}
+    .vendas-box .btn-imprimir,.vendas-box .btn-pdf{
+      width:calc(50% - 6px);display:inline-block;vertical-align:top;margin-top:14px}
+    .vendas-box .btn-pdf{margin-left:8px}
+    #lista-pedidos,#lista-estoque,#lista-produtos{
+      display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+    .pedido,.estoque-linha,.produto-linha{margin-bottom:0}
+    #lista-pedidos .vazio{grid-column:1/-1}
+    .compra-grupo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .compra-grupo>h3,.compra-grupo>p,.compra-grupo>.compra-acoes{grid-column:1/-1}
+    .compra-item{margin-bottom:0}
+    .cartoes-acoes{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+    /* Formulário de produto: rótulo à esquerda, campo à direita */
+    #secao-produtos{font-size:0}
+    #secao-produtos>h2,#secao-produtos>label,#secao-produtos>input,
+    #secao-produtos>select,#secao-produtos>.check,#secao-produtos>.ajuda,
+    #secao-produtos>.btn-salvar,#secao-produtos>.msg,
+    #secao-produtos>#lista-produtos{font-size:18px}
+    #secao-produtos>label{display:inline-block;width:calc(38% - 14px);
+      vertical-align:middle;margin:14px 14px 0 0}
+    #secao-produtos>input,#secao-produtos>select{display:inline-block;
+      width:62%;vertical-align:middle;margin-top:14px}
+    #secao-produtos>#p-por-caixa{margin-left:38%}
+    #secao-produtos>.check,#secao-produtos>.ajuda{margin-left:38%}
+    #secao-produtos>.btn-salvar{width:62%;margin-left:38%}
+    #secao-produtos>.msg{width:62%;margin-left:38%}
+    /* Ajustes: painéis dois a dois, na mesma ordem */
+    #secao-config{font-size:0}
+    #secao-config .bloco-ajuste{display:inline-block;width:calc(50% - 9px);
+      vertical-align:top;font-size:18px;margin:9px 0}
+    #secao-config .bloco-ajuste:nth-child(even){margin-left:18px}
+    /* Nota de entrada: itens conferidos dois a dois */
+    #nota-conferencia{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+    #nota-conferencia>.nota-aviso,#nota-conferencia>button,
+    #nota-conferencia>.msg{grid-column:1/-1}
+    .nota-item{margin-bottom:0}
+    #pedido-fotos{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+    #pedido-fotos>.nota-aviso,#pedido-fotos>button{grid-column:1/-1}
+    .foto-linha{margin-bottom:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="titulo-dono">🍺 Tela do Dono — Bar do Zé</h1>
+    <div class="aviso-login">🔒 Tela protegida por senha. O login fica guardado
+    neste aparelho por 30 dias. Não compartilhe sua senha com ninguém.</div>
+    <button class="btn-sair nao-imprime" onclick="sair()">🚪 Sair</button>
+  </header>
+  <div class="abas nao-imprime">
+    <button id="aba-pedidos" class="ativa" onclick="mostrarAba('pedidos')">📋 Pedidos <span id="contador"></span></button>
+    <button id="aba-estoque" onclick="mostrarAba('estoque')">📦 Estoque</button>
+    <button id="aba-produtos" onclick="mostrarAba('produtos')">🍺 Produtos</button>
+    <button id="aba-config" onclick="mostrarAba('config')">⚙️ Ajustes</button>
+    <button onclick="window.location='/dono/ifood'">🛵 iFood</button>
+  </div>
+
+  <section id="secao-pedidos">
+    <button class="btn-secundario nao-imprime" id="btn-som" onclick="ativarSom()">🔔 Ativar aviso sonoro de pedido novo</button>
+    <div class="push-linha nao-imprime">
+      <button class="btn-push" id="btn-push" onclick="alternarPush()">🔕 Ativar notificações neste aparelho</button>
+      <p class="ajuda" id="push-status"></p>
+    </div>
+    <div class="mesas-box nao-imprime">
+      <b style="font-size:23px">📍 Mesas no bar</b>
+      <span id="mesas-resumo" style="color:#7dd87d;font-weight:900"></span>
+      <p class="ajuda" style="font-size:16px">Quando o cliente lê o QR da mesa e entra no cardápio,
+      a mesa fica <b style="color:#7dd87d">verde (ativa/conectada)</b> aqui, em tempo real.
+      Assim você sabe quem já está na mesa e pode comprar — e fica de olho.</p>
+      <div class="mesas-grade" id="lista-mesas"></div>
+    </div>
+    <div class="resumo-dia" id="resumo-dia"></div>
+    <div class="vendas-box nao-imprime">
+      <b style="font-size:20px">🧾 Vendas do bar</b>
+      <div class="vendas-datas">
+        <div><label>De</label><input type="date" id="vendas-inicio"></div>
+        <div><label>Até</label><input type="date" id="vendas-fim"></div>
+      </div>
+      <button class="btn-imprimir" onclick="imprimirVendas()">🖨️ Imprimir vendas</button>
+      <button class="btn-pdf" onclick="baixarPdfVendas()">⬇️ Baixar PDF das vendas</button>
+      <p class="ajuda">Sem mexer nas datas, imprime as vendas de hoje. Só venda paga entra no total; cancelada aparece separada.</p>
+    </div>
+    <div class="anti-calote">🛡️ <b>Regra pra não tomar calote:</b> só entregue depois de ver o
+    dinheiro na sua conta e o selo do pedido ficar <span style="color:#7dd87d">VERDE (PAGO)</span>.
+    <b>Print do cliente NÃO é pagamento.</b></div>
+    <div id="lista-pedidos" style="margin-top:16px"></div>
+  </section>
+
+  <section id="secao-estoque" style="display:none">
+    <h2>📦 Estoque — abastecer por caixa</h2>
+    <p class="ajuda" style="font-size:17px">Chegou cerveja ou refrigerante? Aperte
+    <b>“Entrar caixa(s)”</b> no produto: 2 caixas de 24 viram <b>48 unidades</b> no estoque.
+    A quantidade por caixa muda por marca — confira na caixa do fornecedor e ajuste no produto se for diferente.
+    Quando vende e o pagamento confirma, baixa sozinho. Zerou, aparece <b>ESGOTADO</b> no cardápio.</p>
+    <button class="btn-lista-compra" onclick="carregarListaCompra()">🛒 Lista de compra</button>
+    <p class="ajuda" style="font-size:16px">Aperte pra ver <b>o que precisa comprar</b>:
+    tudo que zerou ou baixou do mínimo, já calculado em caixas e separado por fornecedor.
+    Dá pra mandar no WhatsApp do fornecedor, imprimir e, quando a compra chegar,
+    dar entrada no estoque de uma vez.</p>
+    <div class="msg" id="msg-estoque"></div>
+    <div id="lista-compra"></div>
+    <div id="alertas-estoque"></div>
+    <div id="lista-estoque" style="margin-top:14px"></div>
+    <div class="nota-box">
+      <h3>🧾 Nota de entrada (opcional)</h3>
+      <p class="ajuda" style="font-size:16px">Facilidade pra abastecer pela nota de
+      compra: envie o <b>XML da NF-e</b> ou o <b>PDF do DANFE</b>, confira os itens e
+      confirme — <b>nada entra no estoque sem você confirmar</b>. Produto novo sem
+      foto: depois de confirmar, ele pede a imagem de cada um e dá pra pular.</p>
+      <label>Arquivo da nota (XML ou PDF, até 5 MB)</label>
+      <input type="file" id="nota-arquivo" accept=".xml,.pdf,application/pdf,text/xml,application/xml"
+        onchange="lerNotaEntrada(this)">
+      <div class="msg" id="msg-nota"></div>
+      <div id="nota-conferencia"></div>
+      <div id="pedido-fotos"></div>
+      <div class="nota-historico" id="nota-historico"></div>
+    </div>
+  </section>
+
+  <section id="secao-produtos" style="display:none">
+    <h2>Adicionar produto</h2>
+    <label>Nome</label><input id="p-nome" placeholder="Ex.: Cerveja lata 350ml">
+    <label>Categoria</label>
+    <select id="p-categoria"><option>Cervejas</option><option>Refrigerantes</option><option>Doses</option>
+      <option>Porções</option><option>Petiscos</option><option>Sem Álcool</option></select>
+    <label>NCM (preenche sozinho pela bebida — pode corrigir)</label>
+    <input id="p-ncm" inputmode="numeric" placeholder="Ex.: 2203.00.00">
+    <label>Preço (R$)</label><input id="p-preco" inputmode="decimal" placeholder="Ex.: 8,00">
+    <label>Descrição (opcional)</label><input id="p-descricao" placeholder="Ex.: Trincando de gelada">
+    <label>Foto — endereço da imagem (opcional)</label><input id="p-imagem" placeholder="/static/img/cerveja-lata.jpg">
+    <div class="check"><input type="checkbox" id="p-alcoolico"><span>É bebida alcoólica (+18)</span></div>
+    <div class="check"><input type="checkbox" id="p-controlar-estoque"><span>Controlar estoque (cerveja, refrigerante...)</span></div>
+    <label>Estoque inicial (unidades)</label><input id="p-estoque" type="number" min="0" value="0">
+    <label>Quantas unidades vêm numa caixa?</label>
+    <select id="p-embalagem" onchange="document.getElementById('p-por-caixa').value=this.value">
+      <option value="12">Lata — caixa com 12</option>
+      <option value="24">Long neck — caixa com 24</option>
+      <option value="24">Garrafa 600 ml — engradado com 24</option>
+      <option value="12">Litrão — caixa com 12</option>
+      <option value="6">Refrigerante 2 L — fardo com 6</option>
+      <option value="12">Lata de refrigerante — caixa com 12</option>
+      <option value="1">Unidade avulsa (sem caixa)</option>
+    </select>
+    <input id="p-por-caixa" type="number" min="1" value="12" style="margin-top:8px">
+    <label>Avisar quando baixar de (unidades)</label><input id="p-estoque-minimo" type="number" min="0" value="6">
+    <label>Meta de estoque — abastecer até (0 = automático)</label><input id="p-estoque-meta" type="number" min="0" value="0">
+    <p class="ajuda">Na lista de compra, a meta automática é o mínimo + 1 caixa.</p>
+    <label>Fornecedor (pra lista de compra)</label><input id="p-fornecedor" placeholder="Ex.: Distribuidora de bebidas">
+    <label>WhatsApp do fornecedor (opcional, com DDD)</label><input id="p-fornecedor-whatsapp" inputmode="tel" placeholder="Ex.: 16 99999-9999">
+    <button class="btn-salvar" onclick="adicionarProduto()">➕ Adicionar ao cardápio</button>
+    <div class="msg" id="msg-produtos"></div>
+    <h2>Produtos do cardápio</h2>
+    <div id="lista-produtos"></div>
+  </section>
+
+  <section id="secao-config" style="display:none">
+    <div class="bloco-ajuste bloco-boteco">
+      <h2>🍺 Seu boteco</h2>
+      <label>Nome do boteco</label><input id="c-nome">
+      <label>Frase de abertura</label><input id="c-slogan">
+      <label>Seu WhatsApp (opcional)</label><input id="c-whatsapp" inputmode="tel">
+      <button class="btn-salvar" onclick="salvarBoteco()">💾 Salvar dados do boteco</button>
+      <div class="msg" id="msg-boteco"></div>
+    </div>
+
+    <div class="bloco-ajuste bloco-pix">
+      <h2>💚 Pix direto na sua conta</h2>
+      <p class="ajuda">Só o Pix da sua chave, <b>sem taxa nenhuma</b> e sem Mercado Pago
+      no meio. O cliente paga direto pra você; você confere no aplicativo do seu
+      banco e aperta “Recebi o Pix” na tela de pedidos.</p>
+      <label>Sua chave Pix</label><input id="c-pix-chave" placeholder="CPF, telefone, e-mail ou chave aleatória">
+      <label>Seu nome (igual está no banco)</label><input id="c-pix-nome">
+      <label>Sua cidade</label><input id="c-pix-cidade">
+      <button class="btn-salvar" onclick="salvarPix()">💾 Salvar Pix</button>
+      <div class="msg" id="msg-pix"></div>
+    </div>
+
+    <div class="bloco-ajuste bloco-mp">
+      <h2>💳 Cartão pelo Mercado Pago <span class="selo-mp">mercado pago</span></h2>
+      <p class="ajuda">Parte separada, só do <b>cartão</b>. A <b>taxa da operadora entra no valor
+      que o cliente paga</b> — você recebe o valor cheio do pedido. O cliente vê isso
+      antes de pagar e pode escolher o Pix sem taxa se preferir.</p>
+      <div class="check"><input type="checkbox" id="c-mp-ativo"><span>Aceitar cartão pelo Mercado Pago</span></div>
+      <label>Access Token do Mercado Pago</label>
+      <input id="c-mp-token" placeholder="Cole aqui o token da sua conta" autocomplete="off">
+      <p class="ajuda" id="token-atual"></p>
+      <button class="btn-secundario" onclick="testarMP()">🔎 Testar credencial</button>
+      <div class="check"><input type="checkbox" id="c-credito"><span>Aceitar crédito</span></div>
+      <div class="check"><input type="checkbox" id="c-debito"><span>Aceitar débito</span></div>
+      <label>Parcelas máximas no crédito</label>
+      <input id="c-parcelas" type="number" min="1" max="12">
+      <label>Taxa do débito (%)</label><input id="c-taxa-debito" inputmode="decimal">
+      <label>Taxa do crédito à vista (%)</label><input id="c-taxa-credito" inputmode="decimal">
+      <label>Taxa extra por parcela além da 1ª (%)</label><input id="c-taxa-parcela" inputmode="decimal">
+      <p class="ajuda">⚠️ Confira as taxas na sua conta do Mercado Pago: elas mudam conforme
+      o número de parcelas e o prazo pra receber. Se a taxa real for maior que a daqui,
+      a diferença sai do seu bolso.</p>
+      <label>Endereço público do sistema (HTTPS, se tiver)</label>
+      <input id="c-url-publica" placeholder="https://meuboteco.exemplo.com" oninput="atualizarUrlsMP()">
+      <p class="ajuda">Com endereço público HTTPS, o pagamento no cartão é confirmado sozinho
+      pelo aviso do Mercado Pago (webhook). Sem ele, confira no aplicativo do
+      Mercado Pago e confirme na tela de pedidos.</p>
+      <label>Endereço de aviso (webhook) — pra colar no Mercado Pago</label>
+      <div class="url-copiar"><input id="mp-webhook-url" readonly>
+        <button onclick="copiarUrlMP('mp-webhook-url')">📋 Copiar</button></div>
+      <label>Endereço de retorno do cliente depois de pagar</label>
+      <div class="url-copiar"><input id="mp-retorno-url" readonly>
+        <button onclick="copiarUrlMP('mp-retorno-url')">📋 Copiar</button></div>
+      <button class="btn-salvar" onclick="salvarMP()">💾 Salvar Mercado Pago</button>
+      <div class="msg" id="msg-config"></div>
+    </div>
+
+    <div class="bloco-ajuste bloco-boteco">
+      <h2>📱 Cartões de mesa com QR Code</h2>
+      <p class="ajuda">Cada mesa tem um QR <b>permanente</b>: o cliente aponta a câmera,
+      abre o cardápio já naquela mesa e a mesa aparece <b>ativa</b> na aba Pedidos.
+      O cartão sai bonito, com o nome do bar em textão, fundo de boteco e o QR grande no meio.
+      Na impressão sai <b>só o cartão</b> — nunca esta página do painel.</p>
+      <label>Quantas mesas tem o bar?</label>
+      <input id="c-quantidade-mesas" type="number" min="1" max="100">
+      <label>Nome da empresa no rodapé do cartão</label>
+      <input id="c-empresa-nome" placeholder="Ex.: nossa empresa">
+      <label>WhatsApp no rodapé do cartão</label>
+      <input id="c-empresa-whatsapp" inputmode="tel" placeholder="Ex.: 27 99803-1796">
+      <p class="ajuda">Rodapé do cartão: “Tenha seu cardápio digital com a nossa empresa.
+      Chame pelo WhatsApp: 27 99803-1796”. Quem vê o cartão no bar e quiser contratar chama direto.</p>
+      <button class="btn-salvar" onclick="salvarMesas()">💾 Salvar mesas e rodapé</button>
+      <div class="msg" id="msg-mesas"></div>
+      <label>Qual mesa?</label>
+      <input id="mesa-qr" type="number" min="1" max="999" value="1">
+      <label>Imagem do cartão pra papel foto</label>
+      <select id="cartao-imagem-formato">
+        <option value="png">PNG — melhor qualidade (recomendado)</option>
+        <option value="jpg">JPG — arquivo menor</option>
+      </select>
+      <p class="ajuda">A imagem sai pronta em <b>10x15 cm, alta resolução (300 dpi)</b>,
+      igual foto: baixe e imprima em <b>papel foto</b>, na gráfica ou mande pelo WhatsApp
+      pra quem for imprimir. Não é página nem PDF — é a imagem do cartão mesmo.</p>
+      <div class="cartoes-acoes nao-imprime">
+        <button class="btn-caixa" onclick="baixarImagemCartao()">🖼️ Baixar imagem do cartão</button>
+        <button class="btn-unidade" onclick="baixarImagensTodasMesas()">🖼️ Baixar todas as mesas (ZIP)</button>
+        <button class="btn-ajuste" onclick="imprimirImagemCartao()">🖨️ Imprimir a imagem</button>
+      </div>
+      <label>Tamanho do cartão na folha A4 (opção antiga)</label>
+      <select id="cartao-tamanho">
+        <option value="pequeno">Pequeno — 4 cartões por folha A4, recortável</option>
+        <option value="medio">Médio — 2 cartões por folha A4</option>
+        <option value="grande">Grande — 1 cartão por folha A4</option>
+      </select>
+      <div class="cartoes-acoes nao-imprime">
+        <button class="btn-ajuste" onclick="imprimirCartaoMesa()">🖨️ Imprimir esta mesa em folha A4</button>
+        <button class="btn-ajuste" onclick="imprimirTodosCartoes()">🖨️ Imprimir todas em folha A4</button>
+        <button class="btn-ajuste" onclick="verCartaoMesa()">👀 Ver o cartão antes</button>
+        <button class="btn-ajuste" onclick="verTodosCartoes()">👀 Ver todas as mesas</button>
+      </div>
+      <p class="ajuda">Salve as mesas e o rodapé antes de baixar ou imprimir pra sair certinho.</p>
+    </div>
+
+    <div class="bloco-ajuste bloco-senha">
+      <h2>🔒 Senha do dono</h2>
+      <p class="ajuda">Troque a senha desta tela. Ao trocar, os outros aparelhos
+      logados são desconectados. Esqueceu a senha? Quem instalou redefine pela
+      variável de ambiente <b>DONO_SENHA_REDEFINIR</b> no servidor (README).</p>
+      <label>Senha atual</label>
+      <input id="senha-atual" type="password" autocomplete="current-password">
+      <label>Nova senha (mínimo 6 caracteres)</label>
+      <input id="senha-nova" type="password" autocomplete="new-password">
+      <label>Digite a nova senha de novo</label>
+      <input id="senha-confirmar" type="password" autocomplete="new-password">
+      <button class="btn-salvar" style="background:#8f1d1d" onclick="trocarSenha()">🔑 Trocar senha</button>
+      <div class="msg" id="msg-senha"></div>
+    </div>
+
+    <div class="bloco-ajuste bloco-boteco">
+      <h2>📷 Foto dos produtos (Cloudinary)</h2>
+      <p class="ajuda">Pra foto de produto novo que entra pela nota de entrada subir
+      direto do seu aparelho. Use só <b>cloud name + preset unsigned</b>, igual aos
+      outros sistemas — <b>nunca cole api_key nem api_secret</b> aqui. Sem preencher,
+      dá pra pular a foto ou colar o link da imagem na mão.</p>
+      <label>Cloud name</label><input id="c-cloudinary-cloud" autocomplete="off" placeholder="Nome da sua conta Cloudinary">
+      <label>Preset unsigned</label><input id="c-cloudinary-preset" autocomplete="off" placeholder="Preset unsigned criado no Cloudinary">
+      <button class="btn-salvar" onclick="salvarCloudinary()">💾 Salvar Cloudinary</button>
+      <div class="msg" id="msg-cloudinary"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const real = v => "R$ " + Number(v).toFixed(2).replace(".", ",");
+let idsConhecidos = null, somAtivo = false;
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function rotulo(p) {
+  const forma = (p.pagamento || {}).forma;
+  if (p.status === "aguardando_pix") return "🟡 AGUARDANDO PIX — NÃO ENTREGAR";
+  if (p.status === "aguardando_cartao") return "🟡 AGUARDANDO CARTÃO — NÃO ENTREGAR";
+  if (p.status === "pago") return forma === "pix" ? "🟢 PAGO NO PIX" : "🟢 PAGO NO CARTÃO";
+  if (p.status === "preparando") return "👨‍🍳 PREPARANDO (JÁ PAGO)";
+  if (p.status === "entregue") return "🎉 ENTREGUE";
+  return "❌ CANCELADO";
+}
+
+function mostrarAba(aba) {
+  ["pedidos", "estoque", "produtos", "config"].forEach(a => {
+    $("secao-" + a).style.display = a === aba ? "block" : "none";
+    $("aba-" + a).classList.toggle("ativa", a === aba);
+  });
+  if (aba === "estoque") carregarEstoque();
+  if (aba === "produtos") carregarProdutos();
+  if (aba === "config") carregarConfig();
+}
+function ativarSom() {
+  somAtivo = true; $("btn-som").textContent = "🔔 Aviso sonoro ativado";
+  apitar(); if (navigator.vibrate) navigator.vibrate(200);
+}
+function apitar() {
+  if (!somAtivo) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.25].forEach(t => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.25, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.2);
+      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.22);
+    });
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+function hora(iso) {
+  try { return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); }
+  catch (e) { return ""; }
+}
+async function carregarPedidos() {
+  const digitando = document.activeElement
+    && document.activeElement.id.startsWith("codigo-")
+    && document.activeElement.value;
+  if (digitando) return;  // não apaga o código que o dono está digitando
+  try {
+    const r = await fetch("/api/dono/pedidos");
+    if (r.status === 401) { location.href = "/dono"; return; }
+    const d = await r.json();
+    const pedidos = d.pedidos || [];
+    if (d.nome_boteco) $("titulo-dono").textContent = "🍺 Tela do Dono — " + d.nome_boteco;
+    const resumo = d.resumo || {};
+    $("resumo-dia").innerHTML = `
+      <div class="cartao"><div class="num">${resumo.aguardando || 0}</div><div class="rot">🟡 aguardando pagamento</div></div>
+      <div class="cartao"><div class="num verde">${real(resumo.total_recebido_hoje || 0)}</div><div class="rot">🟢 recebido hoje</div></div>
+      <div class="cartao"><div class="num verde">${resumo.pedidos_pagos_hoje || 0}</div><div class="rot">pedidos pagos hoje</div></div>`;
+    const aguardando = pedidos.filter(p => p.status.startsWith("aguardando")).length;
+    $("contador").textContent = aguardando ? "(" + aguardando + " novo" + (aguardando > 1 ? "s" : "") + ")" : "";
+    if (idsConhecidos !== null) {
+      const novos = pedidos.filter(p => !idsConhecidos.has(p.id));
+      if (novos.length) apitar();
+    }
+    idsConhecidos = new Set(pedidos.map(p => p.id));
+    if (!pedidos.length) {
+      $("lista-pedidos").innerHTML = '<div class="vazio">Nenhum pedido ainda.<br>Quando o cliente pedir, aparece aqui sozinho. 🍺</div>';
+      return;
+    }
+    const hoje = new Date().toDateString();
+    const atender = pedidos.filter(p => !["entregue", "cancelado"].includes(p.status));
+    const encerrados = pedidos.filter(p => ["entregue", "cancelado"].includes(p.status)
+      && new Date(p.criado_em).toDateString() === hoje);
+    const cartao = p => {
+      const pag = p.pagamento || {};
+      const formaTxt = pag.forma === "pix" ? "💚 Pix direto na sua conta"
+        : pag.forma === "cartao_credito" ? `💳 Crédito ${pag.parcelas}× — cliente pagou ${real(pag.total_cliente)} (taxa de ${real(pag.taxa_valor)} incluída)`
+        : `💳 Débito — cliente pagou ${real(pag.total_cliente)} (taxa de ${real(pag.taxa_valor)} incluída)`;
+      const tel = (p.cliente.telefone || "").replace(/\D/g, "");
+      let acoes = "", conferencia = "";
+      if (p.status === "aguardando_pix") {
+        conferencia = `<div class="conferencia">
+          <b>Confira no aplicativo do seu banco:</b><br>
+          Caiu <span class="valor-grande">${real(p.total)}</span><br>
+          de <b>${esc(p.cliente.nome)}</b>?<br>
+          Peça pro cliente mostrar o código dele e digite aqui:<br>
+          <span class="codigo">${esc(p.codigo_confirmacao || "")}</span>
+          <input type="text" id="codigo-${p.id}" maxlength="6" placeholder="CÓDIGO" autocomplete="off"
+            oninput="liberarConfirmacao('${p.id}')">
+          <div class="check"><input type="checkbox" id="viu-${p.id}" onchange="liberarConfirmacao('${p.id}')">
+          <span>Vi esse dinheiro na minha conta</span></div>
+          <div class="acoes"><button class="btn-confirmar" id="btn-pix-${p.id}" disabled
+            style="opacity:.45" onclick="confirmarPix('${p.id}')">🟢 Recebi o Pix</button></div>
+        </div>`;
+      } else if (p.status === "aguardando_cartao") {
+        conferencia = `<div class="conferencia">🟡 Ainda <b>não caiu</b> a confirmação do cartão.
+          Só entregue quando o selo ficar <b style="color:#7dd87d">verde</b> ou depois de conferir
+          no aplicativo do Mercado Pago.</div>`;
+        acoes = `<button class="btn-confirmar" onclick="mudarStatus('${p.id}','pago')">✅ Vi no Mercado Pago: cartão pago</button>`;
+      } else if (p.status === "pago")
+        acoes = `<button class="btn-preparando" onclick="mudarStatus('${p.id}','preparando')">👨‍🍳 Preparando</button>
+                 <button class="btn-entregue" onclick="mudarStatus('${p.id}','entregue')">🎉 Entregue</button>`;
+      else if (p.status === "preparando")
+        acoes = `<button class="btn-entregue" onclick="mudarStatus('${p.id}','entregue')">🎉 Entregue</button>`;
+      if (!["entregue", "cancelado"].includes(p.status))
+        acoes += `<button class="btn-cancelar" onclick="if(confirm('Cancelar este pedido?'))mudarStatus('${p.id}','cancelado')">Cancelar</button>`;
+      const confirmado = pag.confirmado_em
+        ? `<div class="pagto-info">🟢 Pagamento confirmado às ${hora(pag.confirmado_em)}</div>` : "";
+      return `<div class="pedido ${p.status.startsWith("aguardando") ? "novo" : ""}">
+        <div class="topo"><span class="numero">Pedido #${p.numero}</span>
+        <span class="selo ${p.status}">${rotulo(p)}</span></div>
+        <div class="quem">${esc(p.cliente.nome)}${p.mesa ? " · " + esc(p.mesa) : ""} · ${hora(p.criado_em)}<br>
+        <a href="https://wa.me/55${tel}" target="_blank">📱 ${esc(p.cliente.telefone)}</a><br>
+        <span class="codigo">${esc(p.codigo_confirmacao || "")}</span></div>
+        <div class="itens">${p.itens.map(i => `${i.quantidade}× ${esc(i.nome)} — ${real(i.subtotal)}`).join("<br>")}</div>
+        <div class="total">Você recebe: ${real(p.total)}</div>
+        <div class="pagto-info">${formaTxt}</div>
+        ${confirmado}${conferencia}
+        <div class="acoes">${acoes}</div>
+      </div>`;
+    };
+    $("lista-pedidos").innerHTML =
+      `<h2 class="secao">📋 Pedidos para atender (${atender.length})</h2>` +
+      (atender.length ? atender.map(cartao).join("")
+        : '<div class="vazio">Nenhum pedido esperando agora. 🍺</div>') +
+      `<h2 class="secao">🎉 Já entregues / encerrados de hoje (${encerrados.length})</h2>` +
+      (encerrados.length ? encerrados.map(cartao).join("")
+        : '<div class="vazio">Nada entregue ainda hoje.</div>');
+  } catch (e) {}
+}
+function liberarConfirmacao(id) {
+  const btn = $("btn-pix-" + id); if (!btn) return;
+  const ok = $("codigo-" + id).value.trim().length === 6 && $("viu-" + id).checked;
+  btn.disabled = !ok; btn.style.opacity = ok ? "1" : ".45";
+}
+async function confirmarPix(id) {
+  const r = await fetch("/api/dono/pedidos/" + id, { method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status: "pago",
+      codigo_confirmacao: $("codigo-" + id).value.trim().toUpperCase(),
+      viu_na_conta: $("viu-" + id).checked }) });
+  const d = await r.json();
+  if (!d.ok) alert(d.erro || "Não deu certo. Confira de novo.");
+  carregarPedidos();
+}
+async function mudarStatus(id, status) {
+  const r = await fetch("/api/dono/pedidos/" + id, { method: "PATCH",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
+  const d = await r.json();
+  if (!d.ok) alert(d.erro || "Não deu certo.");
+  carregarPedidos();
+}
+
+function mostrarMsg(id, texto, ok) {
+  const m = $(id); m.textContent = texto; m.className = "msg " + (ok ? "ok" : "erro");
+  m.style.display = "block";
+}
+// NCM automático (mesma tabela do servidor; fonte: beevix.com.br/ncm/produto/bebidas).
+// Gin, licor, energético, copão/drink, gelo, cigarro, petisco e suco: sem
+// automático, campo manual. NCM digitado na mão nunca é sobrescrito.
+function semAcento(t) {
+  return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function volumeAcimaDe2l(n) {
+  const re = /(\d+(?:[.,]\d+)?)\s*(ml|litros?|l)\b/g; let m;
+  while ((m = re.exec(n))) {
+    let v = parseFloat(m[1].replace(",", "."));
+    if (m[2] === "ml") v /= 1000;
+    if (v > 2) return true;
+  }
+  return false;
+}
+function ncmAutomatico(nome, categoria) {
+  const n = semAcento(nome), cat = semAcento(categoria);
+  if (/\b(suco|energetico|energy drink|gin|licor|copao|drink|caipirinha|gelo|cigarro|champanha|champagne)\b/.test(n)) return "";
+  if (/\b(cerveja|chopp)\b/.test(n) && /sem alcool|zero alcool|0[.,]0/.test(n)) return "2202.91.00";
+  if (/\bespumante\b/.test(n)) return "2204.10.90";
+  if (/\bvinho\b/.test(n)) return volumeAcimaDe2l(n) ? "" : "2204.21.00";
+  if (/\b(cachaca|rum)\b/.test(n)) return "2208.40.00";
+  if (/\b(vodca|vodka)\b/.test(n)) return "2208.60.00";
+  if (/\b(uisque|whisky|whiskey)\b/.test(n)) return volumeAcimaDe2l(n) ? "" : "2208.30.20";
+  if (/agua tonica|agua saborizada|\btonica\b/.test(n)) return "2202.10.00";
+  if (/\b(refrigerante|refri|coca-cola|coca cola|fanta|sprite|pepsi|soda limonada)\b/.test(n)
+      || n.includes("guarana antarctica")) return "2202.10.00";
+  if (/agua mineral|agua gaseificada|agua com gas|agua sem gas/.test(n)
+      || /^\s*agua(\s+\d+\s*(ml|l|litros?))?\s*$/.test(n)) return "2201.10.00";
+  if (/\b(cerveja|chopp)\b/.test(n)) return "2203.00.00";
+  if (/bebida (nao alcoolica|sem alcool)/.test(n)) return "2202.99.00";
+  if (cat === "cervejas") return /sem alcool|zero alcool/.test(n) ? "2202.91.00" : "2203.00.00";
+  if (cat === "refrigerantes") return "2202.10.00";
+  if (cat === "sem alcool" && n.trim()) return "2202.99.00";
+  return "";
+}
+let ncmManual = false, ncmAutomaticoAnterior = "";
+function atualizarNcmAutomatico() {
+  const campo = $("p-ncm"); if (!campo) return;
+  if (ncmManual && campo.value.trim()) return;  // digitado na mão: não mexe
+  if (campo.value.trim() && campo.value.trim() !== ncmAutomaticoAnterior) return;
+  const auto = ncmAutomatico($("p-nome").value, $("p-categoria").value);
+  campo.value = auto; ncmAutomaticoAnterior = auto;
+}
+$("p-nome").addEventListener("input", atualizarNcmAutomatico);
+$("p-categoria").addEventListener("change", atualizarNcmAutomatico);
+$("p-ncm").addEventListener("input", () => {
+  ncmManual = $("p-ncm").value.trim() !== ""
+    && $("p-ncm").value.trim() !== ncmAutomaticoAnterior;
+});
+atualizarNcmAutomatico();
+async function carregarProdutos() {
+  const r = await fetch("/api/dono/produtos"); const d = await r.json();
+  $("lista-produtos").innerHTML = d.produtos.map(p => `
+    <div class="produto-linha">
+      ${p.imagem ? `<img src="${p.imagem}" alt="">` : ""}
+      <div class="info"><b>${p.nome}</b> ${p.alcoolico ? "(+18)" : ""}<br>
+      <span style="color:#c9b48d">${p.categoria}</span> · <b style="color:#7dd87d">${real(p.preco)}</b>
+      ${p.ncm ? ` · <span style="color:#c9b48d">NCM ${esc(p.ncm)}</span>` : ""}
+      ${p.ativo ? "" : " · <span style='color:#ffb3b3'>escondido</span>"}</div>
+      <button style="background:#d9a441" onclick="editarPreco('${p.id}','${p.nome.replace(/'/g, "")}',${p.preco})">Preço</button>
+      <button style="background:#4a3820;color:#f5ead9" onclick="alternarProduto('${p.id}',${!p.ativo})">${p.ativo ? "Esconder" : "Mostrar"}</button>
+      <button style="background:#4a2020;color:#ffb3b3" onclick="if(confirm('Excluir ${p.nome.replace(/'/g, "")}?'))excluirProduto('${p.id}')">Excluir</button>
+    </div>`).join("");
+}
+async function adicionarProduto() {
+  const corpo = { nome: $("p-nome").value, categoria: $("p-categoria").value,
+    ncm: $("p-ncm").value.trim(),
+    preco: $("p-preco").value, descricao: $("p-descricao").value,
+    imagem: $("p-imagem").value, alcoolico: $("p-alcoolico").checked,
+    controlar_estoque: $("p-controlar-estoque").checked,
+    estoque: Number($("p-estoque").value || 0),
+    unidades_por_caixa: Number($("p-por-caixa").value || 1),
+    embalagem: $("p-embalagem").selectedOptions[0].textContent,
+    estoque_minimo: Number($("p-estoque-minimo").value || 6),
+    estoque_meta: Number($("p-estoque-meta").value || 0),
+    fornecedor: $("p-fornecedor").value,
+    fornecedor_whatsapp: $("p-fornecedor-whatsapp").value };
+  const r = await fetch("/api/dono/produtos", { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+  const d = await r.json();
+  mostrarMsg("msg-produtos", d.ok ? "Produto adicionado ao cardápio! 🍺" : d.erro, d.ok);
+  if (d.ok) { $("p-nome").value = ""; $("p-preco").value = "";
+    $("p-ncm").value = ""; ncmManual = false; ncmAutomaticoAnterior = "";
+    atualizarNcmAutomatico(); carregarProdutos(); }
+}
+async function editarPreco(id, nome, precoAtual) {
+  const novo = prompt("Novo preço de " + nome + " (R$):", String(precoAtual).replace(".", ","));
+  if (!novo) return;
+  const r = await fetch("/api/dono/produtos/" + id, { method: "PUT",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ preco: novo }) });
+  const d = await r.json();
+  mostrarMsg("msg-produtos", d.ok ? "Preço atualizado!" : d.erro, d.ok); carregarProdutos();
+}
+async function alternarProduto(id, ativo) {
+  await fetch("/api/dono/produtos/" + id, { method: "PUT",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ativo }) });
+  carregarProdutos();
+}
+async function excluirProduto(id) {
+  await fetch("/api/dono/produtos/" + id, { method: "DELETE" }); carregarProdutos();
+}
+
+async function carregarConfig() {
+  const r = await fetch("/api/dono/config"); const d = await r.json(); const c = d.config;
+  $("c-nome").value = c.nome_boteco || ""; $("c-slogan").value = c.slogan || "";
+  $("c-whatsapp").value = c.whatsapp || "";
+  $("c-pix-chave").value = c.pix_chave || ""; $("c-pix-nome").value = c.pix_nome || "";
+  $("c-pix-cidade").value = c.pix_cidade || "";
+  $("c-mp-ativo").checked = !!c.mp_ativo;
+  $("c-mp-token").value = "";
+  $("token-atual").textContent = c.mp_tem_token
+    ? "Token já salvo: " + c.mp_access_token_mascarado + " (deixe em branco pra manter)"
+    : "Nenhum token salvo ainda. Sem token, só o Pix funciona.";
+  $("c-credito").checked = !!c.cartao_credito_ativo;
+  $("c-debito").checked = !!c.cartao_debito_ativo;
+  $("c-parcelas").value = c.parcelas_max;
+  $("c-taxa-debito").value = String(c.taxa_debito_percent).replace(".", ",");
+  $("c-taxa-credito").value = String(c.taxa_credito_1x_percent).replace(".", ",");
+  $("c-taxa-parcela").value = String(c.taxa_credito_parcela_extra_percent).replace(".", ",");
+  $("c-url-publica").value = c.mp_url_publica || "";
+  $("c-cloudinary-cloud").value = c.cloudinary_cloud_name || "";
+  $("c-cloudinary-preset").value = c.cloudinary_upload_preset || "";
+  $("c-quantidade-mesas").value = c.quantidade_mesas || 10;
+  $("c-empresa-nome").value = c.empresa_cartao_nome || "nossa empresa";
+  $("c-empresa-whatsapp").value = c.empresa_cartao_whatsapp || "27 99803-1796";
+  atualizarUrlsMP();
+}
+function atualizarUrlsMP() {
+  const base = ($("c-url-publica").value || location.origin).replace(/\/+$/, "");
+  $("mp-webhook-url").value = base + "/webhook/mercadopago";
+  $("mp-retorno-url").value = base + "/pagamento/retorno/sucesso";
+}
+async function copiarUrlMP(id) {
+  try {
+    await navigator.clipboard.writeText($(id).value);
+    mostrarMsg("msg-config", "✅ Endereço copiado! Cole lá no Mercado Pago.", true);
+  } catch (e) {
+    $(id).select(); document.execCommand("copy");
+    mostrarMsg("msg-config", "✅ Endereço copiado! Cole lá no Mercado Pago.", true);
+  }
+}
+async function salvarParte(corpo, msgId, textoOk) {
+  const r = await fetch("/api/dono/config", { method: "PUT",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+  if (r.status === 401) { location.href = "/dono"; return; }
+  const d = await r.json();
+  mostrarMsg(msgId, d.ok ? textoOk : d.erro, d.ok);
+  if (d.ok) carregarConfig();
+}
+function salvarBoteco() {
+  // Só nome/frase/WhatsApp: o cadastro da empresa (CNPJ, endereço,
+  // dados fiscais) é do primeiro acesso e fica guardado na config —
+  // salvar aqui NÃO apaga nem mexe nele.
+  salvarParte({ nome_boteco: $("c-nome").value, slogan: $("c-slogan").value,
+    whatsapp: $("c-whatsapp").value },
+    "msg-boteco", "Dados do boteco salvos! ✅");
+}
+function salvarPix() {
+  salvarParte({ pix_chave: $("c-pix-chave").value, pix_nome: $("c-pix-nome").value,
+    pix_cidade: $("c-pix-cidade").value }, "msg-pix", "Pix salvo! 💚");
+}
+function salvarMP() {
+  salvarParte({ mp_ativo: $("c-mp-ativo").checked,
+    mp_access_token: $("c-mp-token").value,
+    cartao_credito_ativo: $("c-credito").checked,
+    cartao_debito_ativo: $("c-debito").checked,
+    parcelas_max: $("c-parcelas").value,
+    taxa_debito_percent: $("c-taxa-debito").value,
+    taxa_credito_1x_percent: $("c-taxa-credito").value,
+    taxa_credito_parcela_extra_percent: $("c-taxa-parcela").value,
+    mp_url_publica: $("c-url-publica").value },
+    "msg-config", "Mercado Pago salvo! 💳");
+}
+function salvarCloudinary() {
+  salvarParte({ cloudinary_cloud_name: $("c-cloudinary-cloud").value,
+    cloudinary_upload_preset: $("c-cloudinary-preset").value },
+    "msg-cloudinary", "Cloudinary salvo! 📷");
+}
+function salvarMesas() {
+  salvarParte({ quantidade_mesas: $("c-quantidade-mesas").value,
+    empresa_cartao_nome: $("c-empresa-nome").value,
+    empresa_cartao_whatsapp: $("c-empresa-whatsapp").value },
+    "msg-mesas", "Mesas e rodapé salvos! ✅");
+}
+async function sair() {
+  if (!confirm("Sair da tela do dono neste aparelho?")) return;
+  await fetch("/api/dono/logout", { method: "POST" });
+  location.href = "/dono";
+}
+async function trocarSenha() {
+  const r = await fetch("/api/dono/trocar-senha", { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ senha_atual: $("senha-atual").value,
+      nova_senha: $("senha-nova").value,
+      confirmar: $("senha-confirmar").value }) });
+  const d = await r.json();
+  if (d.login_necessario) { location.href = "/dono"; return; }
+  mostrarMsg("msg-senha", d.ok ? "✅ " + d.mensagem : d.erro, d.ok);
+  if (d.ok) { $("senha-atual").value = ""; $("senha-nova").value = "";
+    $("senha-confirmar").value = ""; }
+}
+async function testarMP() {
+  const r = await fetch("/api/dono/config/testar-mercadopago", { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mp_access_token: $("c-mp-token").value }) });
+  const d = await r.json();
+  mostrarMsg("msg-config", d.ok ? d.mensagem : d.erro, d.ok);
+}
+function urlCartaoMesa(imprimir) {
+  const numero = Math.max(1, Number($("mesa-qr").value || 1));
+  return "/dono/mesa-cartao/" + numero
+    + "?tamanho=" + encodeURIComponent($("cartao-tamanho").value)
+    + "&url=" + encodeURIComponent(location.origin)
+    + (imprimir ? "&imprimir=1" : "");
+}
+function urlTodosCartoes(imprimir) {
+  const quantidade = Math.max(1, Number($("c-quantidade-mesas").value || 10));
+  return "/dono/mesas-cartoes?quantidade=" + quantidade
+    + "&tamanho=" + encodeURIComponent($("cartao-tamanho").value)
+    + "&url=" + encodeURIComponent(location.origin)
+    + (imprimir ? "&imprimir=1" : "");
+}
+function imprimirCartaoMesa() { window.open(urlCartaoMesa(true), "_blank"); }
+function verCartaoMesa() { window.open(urlCartaoMesa(false), "_blank"); }
+function imprimirTodosCartoes() { window.open(urlTodosCartoes(true), "_blank"); }
+function verTodosCartoes() { window.open(urlTodosCartoes(false), "_blank"); }
+function urlImagemCartao(baixar) {
+  const numero = Math.max(1, Number($("mesa-qr").value || 1));
+  const formato = $("cartao-imagem-formato").value === "jpg" ? "jpg" : "png";
+  // Sem passar o endereço daqui: o servidor usa o endereço público
+  // configurado (ou o endereço atual, se ainda não tiver um).
+  return "/dono/mesa-cartao/" + numero + "/imagem." + formato
+    + "?baixar=" + (baixar ? "1" : "0");
+}
+function baixarImagemCartao() { window.location.href = urlImagemCartao(true); }
+function imprimirImagemCartao() {
+  // Abre só a imagem do cartão; no navegador é Ctrl+P pra imprimir ela.
+  window.open(urlImagemCartao(false), "_blank");
+}
+function baixarImagensTodasMesas() {
+  const quantidade = Math.max(1, Number($("c-quantidade-mesas").value || 10));
+  const formato = $("cartao-imagem-formato").value === "jpg" ? "jpg" : "png";
+  window.location.href = "/dono/mesas-cartoes/imagens.zip?quantidade=" + quantidade
+    + "&formato=" + formato;
+}
+
+function tempoAtiva(segundos) {
+  if (segundos === null || segundos === undefined) return "";
+  if (segundos < 60) return "há " + segundos + "s";
+  const min = Math.floor(segundos / 60);
+  if (min < 60) return "há " + min + " min";
+  return "há " + Math.floor(min / 60) + "h" + String(min % 60).padStart(2, "0");
+}
+function quandoIso(iso) {
+  if (!iso) return "nunca";
+  try {
+    return new Date(iso).toLocaleString("pt-BR",
+      { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  } catch (e) { return ""; }
+}
+async function carregarMesas() {
+  try {
+    const r = await fetch("/api/dono/mesas");
+    if (r.status === 401) { location.href = "/dono"; return; }
+    const d = await r.json();
+    if (!d.ok) return;
+    $("mesas-resumo").textContent = d.ativas
+      ? "— " + d.ativas + " ativa(s) agora 🟢" : "— nenhuma ativa agora";
+    $("lista-mesas").innerHTML = (d.mesas || []).map(m => {
+      const pedido = m.pedidos_aguardando
+        ? `<div class="detalhe">🟡 ${m.pedidos_aguardando} pedido(s) aguardando pagamento</div>`
+        : m.pedidos_pagos_abertos
+          ? `<div class="detalhe">🟢 ${m.pedidos_pagos_abertos} pedido(s) pago(s) pra entregar</div>`
+          : m.ultimo_pedido
+            ? `<div class="detalhe">Último pedido #${m.ultimo_pedido.numero} · ${real(m.ultimo_pedido.total)}</div>`
+            : '<div class="detalhe">Sem pedido ainda</div>';
+      return `<div class="mesa-card ${m.ativa ? "ativa" : ""}">
+        <div class="nome">${esc(m.mesa)}</div>
+        <div class="estado">${m.ativa
+          ? "🟢 ATIVA / CONECTADA" : "⚪ Inativa"}</div>
+        ${m.ativa ? `<div class="detalhe">📱 ${m.conectados} aparelho(s) conectado(s)<br>
+          Entrou ${tempoAtiva(m.ativa_ha_segundos)}</div>`
+          : `<div class="detalhe">Última entrada: ${quandoIso(m.ultima_entrada)}</div>`}
+        ${pedido}
+      </div>`;
+    }).join("");
+  } catch (e) {}
+}
+
+function periodoVendas() {
+  const hoje = new Date().toISOString().slice(0, 10);
+  const inicio = $("vendas-inicio").value || hoje;
+  const fim = $("vendas-fim").value || inicio;
+  return "?inicio=" + inicio + "&fim=" + fim;
+}
+function imprimirVendas() { window.open("/dono/vendas" + periodoVendas(), "_blank"); }
+function baixarPdfVendas() { window.location.href = "/dono/vendas.pdf" + periodoVendas(); }
+
+let produtosEstoque = {};
+async function carregarEstoque() {
+  const r = await fetch("/api/dono/estoque"); const d = await r.json();
+  if (d.cloudinary) cloudinaryNota = d.cloudinary;
+  carregarNotasEntrada();
+  produtosEstoque = {};
+  (d.produtos || []).forEach(p => produtosEstoque[p.id] = p);
+  const alertas = d.alertas || [];
+  $("alertas-estoque").innerHTML = alertas.length
+    ? `<div class="anti-calote">⚠️ <b>Precisa abastecer:</b> ${alertas.map(p =>
+        esc(p.nome) + (p.esgotado ? " (ESGOTADO)" : " (só " + p.estoque + ")")).join(" · ")}</div>`
+    : "";
+  $("lista-estoque").innerHTML = d.produtos.map(p => {
+    const classe = p.esgotado ? "esgotado" : p.estoque_baixo ? "baixo" : "";
+    const selo = !p.controlar_estoque ? ""
+      : p.esgotado ? '<span class="selo-estoque esgotado">❌ ESGOTADO</span>'
+      : p.estoque_baixo ? '<span class="selo-estoque baixo">⚠️ ESTOQUE BAIXO</span>' : "";
+    return `<div class="estoque-linha ${classe}">
+      <div class="estoque-topo">
+        ${p.imagem ? `<img src="${p.imagem}" alt="">` : ""}
+        <div style="flex:1"><b style="font-size:20px">${esc(p.nome)}</b> ${selo}<br>
+        <span style="color:#c9b48d">${esc(p.categoria)} · ${esc(p.embalagem || "")}${p.ncm ? " · NCM " + esc(p.ncm) : ""}</span><br>
+        ${p.controlar_estoque ? `<span style="color:#c9b48d">🏭 ${esc(p.fornecedor || "Sem fornecedor")} ·
+          mínimo ${p.estoque_minimo} · meta ${p.estoque_meta > p.estoque_minimo ? p.estoque_meta : "automática"}</span><br>` : ""}
+        ${p.controlar_estoque
+          ? `<span class="estoque-qtd ${p.estoque <= 0 ? "zero" : ""}">${p.estoque} unidades</span>
+             ${p.caixas_aproximadas !== null && p.caixas_aproximadas !== undefined
+               ? `<span style="color:#c9b48d">(≈ ${String(p.caixas_aproximadas).replace(".", ",")} caixa(s) de ${p.unidades_por_caixa})</span>` : ""}
+             ${p.estoque_disponivel !== null && p.estoque_disponivel !== p.estoque
+               ? `<br><span style="color:#f2d492">${p.estoque_disponivel} livres pra vender (resto reservado em pedido aguardando)</span>` : ""}`
+          : '<span style="color:#c9b48d">Sem controle de estoque — abasteça pra começar a controlar.</span>'}
+        </div>
+      </div>
+      <div class="estoque-acoes">
+        <div class="bloco">
+          <label>Quantas caixas entraram?</label>
+          <input type="number" min="1" value="1" id="caixas-${p.id}">
+          <label>Unidades por caixa</label>
+          <input type="number" min="1" value="${p.unidades_por_caixa}" id="por-caixa-${p.id}">
+          <button class="btn-caixa" onclick="movimentarEstoque('${p.id}','caixa')">📦 Entrar caixa(s)</button>
+        </div>
+        <div class="bloco">
+          <label>Unidades avulsas (+ entra / − sai)</label>
+          <input type="number" value="1" id="unidades-${p.id}">
+          <button class="btn-unidade" onclick="movimentarEstoque('${p.id}','unidades')">Somar / tirar unidades</button>
+          <button class="btn-ajuste" onclick="ajustarEstoque('${p.id}','${esc(p.nome).replace(/'/g, "")}',${p.estoque})">✏️ Corrigir contagem</button>
+          <button class="btn-ajuste" onclick="configurarEstoque('${p.id}')">⚙️ Mínimo, meta e fornecedor</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+}
+async function movimentarEstoque(id, tipo) {
+  const corpo = tipo === "caixa"
+    ? { tipo, quantidade: Number($("caixas-" + id).value || 0),
+        unidades_por_caixa: Number($("por-caixa-" + id).value || 1) }
+    : { tipo, quantidade: Number($("unidades-" + id).value || 0) };
+  const r = await fetch("/api/dono/produtos/" + id + "/estoque", { method: "POST",
+    headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+  const d = await r.json();
+  mostrarMsg("msg-estoque", d.ok ? "✅ " + d.mensagem : d.erro, d.ok);
+  if (d.ok) carregarEstoque();
+}
+async function ajustarEstoque(id, nome, atual) {
+  const novo = prompt("Quantas unidades de " + nome + " tem de verdade agora?", atual);
+  if (novo === null) return;
+  const r = await fetch("/api/dono/produtos/" + id + "/estoque", { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tipo: "ajuste", quantidade: Number(novo) }) });
+  const d = await r.json();
+  mostrarMsg("msg-estoque", d.ok ? "✅ " + d.mensagem : d.erro, d.ok);
+  if (d.ok) carregarEstoque();
+}
+async function configurarEstoque(id) {
+  const p = produtosEstoque[id] || {};
+  const minimo = prompt("Avisar e entrar na lista de compra quando baixar de quantas unidades?",
+    p.estoque_minimo ?? 6);
+  if (minimo === null) return;
+  const meta = prompt("Meta: abastecer até quantas unidades? (0 = automático: mínimo + 1 caixa)",
+    p.estoque_meta ?? 0);
+  if (meta === null) return;
+  const fornecedor = prompt("Fornecedor deste produto (pra lista de compra):",
+    p.fornecedor || "");
+  if (fornecedor === null) return;
+  const whats = prompt("WhatsApp do fornecedor, com DDD (pode deixar vazio):",
+    p.fornecedor_whatsapp || "");
+  if (whats === null) return;
+  const ncm = prompt("NCM (preenchido sozinho pra bebida conhecida; "
+    + "corrija se precisar, ou deixe vazio se não souber):",
+    p.ncm || ncmAutomatico(p.nome, p.categoria));
+  if (ncm === null) return;
+  const r = await fetch("/api/dono/produtos/" + id, { method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ estoque_minimo: Number(minimo),
+      estoque_meta: Number(meta), fornecedor, fornecedor_whatsapp: whats,
+      ncm: ncm.trim(), controlar_estoque: true }) });
+  const d = await r.json();
+  mostrarMsg("msg-estoque", d.ok ? "✅ Mínimo, meta, fornecedor e NCM salvos!" : d.erro, d.ok);
+  if (d.ok) carregarEstoque();
+}
+
+let listaCompraAtual = null, chaveEntradaCompra = "";
+function novaChaveEntrada() {
+  chaveEntradaCompra = (window.crypto && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : "compra-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+}
+async function carregarListaCompra(fornecedor) {
+  const url = "/api/dono/lista-compra"
+    + (fornecedor ? "?fornecedor=" + encodeURIComponent(fornecedor) : "");
+  const r = await fetch(url); const d = await r.json();
+  listaCompraAtual = d; novaChaveEntrada();
+  const caixa = $("lista-compra");
+  const opcoes = ['<option value="">Todos os fornecedores</option>']
+    .concat((d.fornecedores || []).map(f =>
+      `<option value="${esc(f)}" ${f === fornecedor ? "selected" : ""}>${esc(f)}</option>`)).join("");
+  let html = `<h2>🛒 Lista de compra — ${esc(d.data)}</h2>
+    <label>Mostrar lista de qual fornecedor?</label>
+    <select onchange="carregarListaCompra(this.value)">${opcoes}</select>`;
+  if (!d.grupos || !d.grupos.length) {
+    html += `<div class="compra-grupo"><h3>✅ Nada pra comprar agora</h3>
+      <p>Estoque acima do mínimo. Quando zerar ou baixar, aparece aqui sozinho. 🍺</p></div>`;
+    caixa.innerHTML = html; return;
+  }
+  html += d.grupos.map((g, gi) => {
+    const q = "?fornecedor=" + encodeURIComponent(g.fornecedor);
+    return `<div class="compra-grupo">
+      <h3>🏭 ${esc(g.fornecedor)}</h3>
+      <p class="ajuda" style="font-size:16px">${g.itens.length} produto(s) ·
+        ${g.total_caixas} caixa(s) · ${g.total_unidades} unidades no total</p>
+      ${g.itens.map(i => `<div class="compra-item">
+        <b style="font-size:20px">${esc(i.nome)}</b>
+        ${i.situacao === "zerado" ? '<span class="selo-estoque esgotado">❌ ESGOTADO</span>'
+          : '<span class="selo-estoque baixo">⚠️ ESTOQUE BAIXO</span>'}<br>
+        Tem <b>${i.estoque_disponivel}</b> · meta <b>${i.estoque_meta}</b> ·
+        falta <b>${i.falta_unidades}</b> unidades<br>
+        <span class="comprar">Comprar ${i.caixas_sugeridas} caixa(s)</span>
+        (${i.unidades_por_caixa} un. por caixa = ${i.unidades_sugeridas} un.)<br>
+        <label style="display:inline-block;margin:8px 6px 0 0">Caixas que chegaram:</label>
+        <input type="number" min="0" value="${i.caixas_sugeridas}" id="compra-${i.produto_id}">
+      </div>`).join("")}
+      <div class="compra-acoes">
+        <button class="btn-copiar" onclick="copiarLista(${gi})">📋 Copiar lista</button>
+        ${g.whatsapp_link
+          ? `<a class="btn-whats" href="${g.whatsapp_link}" target="_blank">💬 WhatsApp do fornecedor</a>`
+          : `<button class="btn-whats" onclick="alert('Cadastre o WhatsApp deste fornecedor no produto (botão Mínimo, meta e fornecedor) pra abrir a conversa com a lista pronta.')">💬 WhatsApp do fornecedor</button>`}
+        <a class="btn-imprimir-lista" href="/dono/lista-compra${q}" target="_blank">🖨️ Imprimir lista</a>
+        <a class="btn-imprimir-lista" href="/dono/lista-compra.pdf${q}">⬇️ Baixar PDF</a>
+        <a class="btn-imprimir-lista" href="/dono/lista-compra.txt${q}">⬇️ Baixar texto</a>
+        <span></span>
+        <button class="btn-entrada" id="btn-entrada-${gi}" onclick="darEntradaCompra(${gi})">
+          ✅ Chegou a compra: dar entrada no estoque</button>
+      </div>
+      <p class="ajuda">Confira as caixas que chegaram em cada item antes de dar entrada.
+      Apertar duas vezes não soma de novo.</p>
+    </div>`;
+  }).join("");
+  caixa.innerHTML = html;
+  caixa.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+async function copiarLista(gi) {
+  const texto = listaCompraAtual.grupos[gi].texto;
+  try {
+    await navigator.clipboard.writeText(texto);
+    mostrarMsg("msg-estoque", "✅ Lista copiada! Cole no WhatsApp do fornecedor.", true);
+  } catch (e) {
+    const area = document.createElement("textarea");
+    area.value = texto; document.body.appendChild(area);
+    area.select(); document.execCommand("copy"); area.remove();
+    mostrarMsg("msg-estoque", "✅ Lista copiada! Cole no WhatsApp do fornecedor.", true);
+  }
+}
+async function darEntradaCompra(gi) {
+  const grupo = listaCompraAtual.grupos[gi];
+  const itens = grupo.itens.map(i => ({
+    produto_id: i.produto_id,
+    caixas: Number(($("compra-" + i.produto_id) || {}).value || 0) }));
+  if (!itens.some(i => i.caixas > 0)) {
+    alert("Informe quantas caixas chegaram em pelo menos um item."); return;
+  }
+  if (!confirm("Dar entrada dessas caixas no estoque?")) return;
+  const btn = $("btn-entrada-" + gi);
+  if (btn) btn.disabled = true;
+  const r = await fetch("/api/dono/lista-compra/entrada", { method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chave_idempotencia: chaveEntradaCompra + "-" + grupo.chave,
+      itens }) });
+  const d = await r.json();
+  mostrarMsg("msg-estoque", d.ok ? d.mensagem : d.erro, d.ok);
+  if (d.ok) { await carregarEstoque(); await carregarListaCompra(); }
+  else if (btn) btn.disabled = false;
+}
+
+
+// ---- Nota de entrada (XML NF-e / PDF DANFE) na aba Estoque ----
+let notaAtual = null, arquivoNota = null, produtosNota = [];
+let cloudinaryNota = { configurado: false };
+const CASAMENTO_TXT = {
+  ean: "✅ Casou pelo código de barras (EAN) com produto que já existe.",
+  codigo: "✅ Casou pelo código do fornecedor com produto que já existe.",
+  nome: "✅ Casou pelo nome com produto que já existe.",
+  parecido: "⚠️ Nome parecido com produto que já existe — confira se é o mesmo.",
+  nenhum: "🆕 Não achei esse produto: vai criar novo (ou escolha um existente).",
+};
+function valorCampo(v) {
+  return v === "" || v === null || v === undefined
+    ? "" : String(v).replace(".", ",");
+}
+async function lerNotaEntrada(input) {
+  const arquivo = input.files && input.files[0];
+  if (!arquivo) return;
+  mostrarMsg("msg-nota", "Lendo a nota…", true);
+  const corpo = new FormData();
+  corpo.append("arquivo", arquivo);
+  try {
+    const r = await fetch("/api/dono/nota-entrada/ler",
+      { method: "POST", body: corpo });
+    if (r.status === 401) { location.href = "/dono"; return; }
+    const d = await r.json();
+    if (!d.ok) {
+      mostrarMsg("msg-nota", d.erro || "Não consegui ler essa nota.", false);
+      $("nota-conferencia").innerHTML = "";
+      return;
+    }
+    notaAtual = d.nota; arquivoNota = d.arquivo;
+    produtosNota = d.produtos || [];
+    if (d.cloudinary) cloudinaryNota = d.cloudinary;
+    notaAtual.ja_existe = d.ja_existe || null;
+    mostrarMsg("msg-nota",
+      (notaAtual.fonte === "pdf"
+        ? "📄 PDF lido — confira tudo antes de confirmar."
+        : "🧾 XML da NF-e lido.") + " Nada entrou no estoque ainda.", true);
+    renderConferenciaNota();
+  } catch (e) {
+    mostrarMsg("msg-nota", "Não consegui enviar a nota agora. " +
+      "Confira a internet e tente de novo.", false);
+  } finally {
+    input.value = "";
+  }
+}
+function itemNotaHtml(item, i) {
+  const opcoesProduto = ['<option value="">🆕 Criar produto novo</option>']
+    .concat(produtosNota.map(p =>
+      `<option value="${p.id}" ${p.id === item.produto_id_sugerido ? "selected" : ""}>` +
+      `${esc(p.nome)} (estoque ${p.estoque} · ${real(p.preco)})</option>`)).join("");
+  const opcoesCategoria = ["Cervejas", "Refrigerantes", "Doses", "Porções",
+    "Petiscos", "Sem Álcool"].map(c =>
+    `<option ${c === (item.categoria_sugerida || item.categoria) ? "selected" : ""}>${c}</option>`).join("");
+  const existente = item.produto_existente;
+  return `<div class="nota-item" id="nota-item-${i}">
+    <div class="check" style="margin-top:0">
+      <input type="checkbox" id="ni-incluir-${i}" ${item.incluir === false ? "" : "checked"}>
+      <span>Item ${i + 1} da nota — entrar no estoque</span></div>
+    <p class="ajuda" style="font-size:16px">${CASAMENTO_TXT[item.casamento] || CASAMENTO_TXT.nenhum}
+      ${item.codigo ? " · código " + esc(item.codigo) : ""}
+      ${item.ean ? " · EAN " + esc(item.ean) : ""}
+      ${item.quantidade_nota ? " · na nota: " + String(item.quantidade_nota).replace(".", ",") +
+        " " + esc(item.unidade || "UN") : ""}
+      ${item.total ? " · total do item " + real(item.total) : ""}
+      ${existente && !existente.imagem ? " · ⚠️ produto sem foto" : ""}</p>
+    <label>Nome do produto</label>
+    <input id="ni-nome-${i}" value="${esc(item.nome || "")}">
+    <label>Vai pra qual produto?</label>
+    <select id="ni-produto-${i}">${opcoesProduto}</select>
+    <div class="nota-grade">
+      <div><label>Quantidade que entra (unidades)</label>
+        <input type="number" min="1" id="ni-qtd-${i}" value="${item.quantidade_estoque || 1}"
+          data-total="${item.total || 0}" oninput="recalcularCustoNota(${i})">
+        <p class="ajuda">Nota em caixa? Converta: 2 CX de 12 = 24.</p></div>
+      <div><label>Custo por unidade (R$)</label>
+        <input inputmode="decimal" id="ni-custo-${i}" value="${valorCampo(item.custo)}"
+          oninput="this.dataset.manual='1'"></div>
+      <div><label>Preço de venda (R$)</label>
+        <input inputmode="decimal" id="ni-preco-${i}" value="${valorCampo(item.preco_venda)}"
+          placeholder="Digite o preço">
+        <p class="ajuda">Produto novo sem preço nasce escondido do cardápio.</p></div>
+      <div><label>Unidades por caixa (produto novo)</label>
+        <input type="number" min="1" id="ni-porcaixa-${i}"
+          value="${(existente && existente.unidades_por_caixa) || item.unidades_por_caixa || 1}"></div>
+      <div><label>Categoria (produto novo)</label>
+        <select id="ni-categoria-${i}">${opcoesCategoria}</select></div>
+      <div><label>NCM</label>
+        <input id="ni-ncm-${i}" inputmode="numeric" value="${esc(item.ncm || "")}"
+          placeholder="Ex.: 2203.00.00"></div>
+    </div>
+    <div class="check"><input type="checkbox" id="ni-alcoolico-${i}"
+      ${item.alcoolico_sugerido || item.alcoolico ? "checked" : ""}>
+      <span>É bebida alcoólica (+18) — produto novo</span></div>
+    <input type="hidden" id="ni-codigo-${i}" value="${esc(item.codigo || "")}">
+    <input type="hidden" id="ni-ean-${i}" value="${esc(item.ean || "")}">
+    <input type="hidden" id="ni-unidade-${i}" value="${esc(item.unidade || "UN")}">
+    <input type="hidden" id="ni-qtdnota-${i}" value="${item.quantidade_nota || 0}">
+  </div>`;
+}
+function renderConferenciaNota() {
+  const n = notaAtual;
+  const avisos = (n.avisos || []).map(a =>
+    `<div class="nota-aviso">⚠️ ${esc(a)}</div>`).join("");
+  const duplicada = n.ja_existe
+    ? `<div class="nota-aviso">⚠️ <b>Essa nota já entrou antes</b>
+       ${n.ja_existe.numero ? "(NF-e nº " + esc(n.ja_existe.numero) + ")" : ""}
+       ${n.ja_existe.fornecedor ? "de " + esc(n.ja_existe.fornecedor) : ""}.
+       Confirmar de novo soma o estoque outra vez.
+       <div class="check"><input type="checkbox" id="n-confirmar-duplicada">
+       <span>É compra repetida de verdade: somar de novo</span></div></div>`
+    : "";
+  $("nota-conferencia").innerHTML = `
+    <h3 style="color:#f2c14e;margin:16px 0 4px">👀 Confira antes de gravar</h3>
+    ${avisos}${duplicada}
+    <label>Fornecedor</label>
+    <input id="n-fornecedor" value="${esc(n.fornecedor || "")}" placeholder="Quem vendeu">
+    <div class="nota-grade">
+      <div><label>Número da nota</label>
+        <input id="n-numero" value="${esc(n.numero || "")}"></div>
+      <div><label>Data da nota</label>
+        <input type="date" id="n-data" value="${esc(n.data || "")}"></div>
+      <div><label>Total da nota (R$)</label>
+        <input inputmode="decimal" id="n-total" value="${valorCampo(n.total)}"></div>
+      <div><label>Série</label>
+        <input id="n-serie" value="${esc(n.serie || "")}"></div>
+    </div>
+    ${n.chave_nfe ? `<p class="ajuda" style="word-break:break-all">Chave NF-e: ${esc(n.chave_nfe)}</p>` : ""}
+    <div style="margin-top:14px">${(n.itens || []).map(itemNotaHtml).join("")}</div>
+    <button class="btn-secundario" onclick="adicionarItemManualNota()">➕ Adicionar item na mão</button>
+    <button class="btn-nota" id="btn-confirmar-nota" onclick="confirmarNotaEntrada()">
+      ✅ Confirmar entrada no estoque</button>
+    <button class="btn-secundario" onclick="cancelarNotaEntrada()">Cancelar (não grava nada)</button>`;
+  $("nota-conferencia").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function recalcularCustoNota(i) {
+  const qtd = Number($("ni-qtd-" + i).value || 0);
+  const total = Number($("ni-qtd-" + i).dataset.total || 0);
+  const custo = $("ni-custo-" + i);
+  if (qtd > 0 && total > 0 && !custo.dataset.manual)
+    custo.value = (total / qtd).toFixed(2).replace(".", ",");
+}
+function coletarItensNota() {
+  return (notaAtual.itens || []).map((item, i) => ({
+    incluir: $("ni-incluir-" + i).checked,
+    nome: $("ni-nome-" + i).value,
+    produto_id: $("ni-produto-" + i).value,
+    quantidade_estoque: Number($("ni-qtd-" + i).value || 0),
+    custo: $("ni-custo-" + i).value,
+    preco_venda: $("ni-preco-" + i).value,
+    unidades_por_caixa: Number($("ni-porcaixa-" + i).value || 1),
+    categoria: $("ni-categoria-" + i).value,
+    categoria_sugerida: $("ni-categoria-" + i).value,
+    ncm: $("ni-ncm-" + i).value,
+    alcoolico: $("ni-alcoolico-" + i).checked,
+    alcoolico_sugerido: $("ni-alcoolico-" + i).checked,
+    codigo: $("ni-codigo-" + i).value,
+    ean: $("ni-ean-" + i).value,
+    unidade: $("ni-unidade-" + i).value,
+    quantidade_nota: Number($("ni-qtdnota-" + i).value || 0),
+    total: item.total || 0,
+    casamento: item.casamento || "nenhum",
+    produto_id_sugerido: $("ni-produto-" + i).value,
+    produto_existente: item.produto_existente || null,
+  }));
+}
+function adicionarItemManualNota() {
+  notaAtual.itens = coletarItensNota();
+  notaAtual.itens.push({ nome: "", codigo: "", ean: "", ncm: "",
+    unidade: "UN", quantidade_nota: 0, quantidade_estoque: 1, custo: "",
+    total: 0, preco_venda: "", categoria_sugerida: "Petiscos",
+    alcoolico_sugerido: false, casamento: "nenhum",
+    produto_id_sugerido: "", produto_existente: null });
+  renderConferenciaNota();
+}
+function cancelarNotaEntrada() {
+  notaAtual = null; arquivoNota = null;
+  $("nota-conferencia").innerHTML = "";
+  mostrarMsg("msg-nota", "Nota cancelada. Nada foi gravado.", true);
+}
+async function confirmarNotaEntrada() {
+  const itens = coletarItensNota();
+  if (!itens.some(i => i.incluir)) {
+    alert("Marque pelo menos um item pra entrar no estoque."); return;
+  }
+  if (!confirm("Confirmar a entrada? Isso soma os itens marcados no " +
+               "estoque e atualiza o custo.")) return;
+  const btn = $("btn-confirmar-nota");
+  if (btn) btn.disabled = true;
+  const corpo = {
+    nota: { fornecedor: $("n-fornecedor").value,
+      fornecedor_cnpj: notaAtual.fornecedor_cnpj || "",
+      chave_nfe: notaAtual.chave_nfe || "",
+      numero: $("n-numero").value, serie: $("n-serie").value,
+      data: $("n-data").value, total: $("n-total").value },
+    arquivo: arquivoNota, itens,
+    confirmar_duplicada: !!($("n-confirmar-duplicada") || {}).checked,
+  };
+  try {
+    const r = await fetch("/api/dono/nota-entrada/confirmar",
+      { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(corpo) });
+    if (r.status === 401) { location.href = "/dono"; return; }
+    const d = await r.json();
+    if (!d.ok) {
+      mostrarMsg("msg-nota", d.erro || "Não deu pra confirmar a nota.", false);
+      if (d.duplicada && !notaAtual.ja_existe) {
+        notaAtual.ja_existe = d.ja_existe || {};
+        notaAtual.itens = itens;
+        renderConferenciaNota();
+      } else if (btn) btn.disabled = false;
+      return;
+    }
+    if (d.cloudinary) cloudinaryNota = d.cloudinary;
+    notaAtual = null; arquivoNota = null;
+    $("nota-conferencia").innerHTML = "";
+    mostrarMsg("msg-nota", d.mensagem, true);
+    await carregarEstoque();
+    if ((d.sem_imagem || []).length) mostrarPedidoFotos(d.sem_imagem);
+  } catch (e) {
+    mostrarMsg("msg-nota", "Não consegui confirmar agora. Confira a " +
+      "internet — se a nota já entrou, o sistema avisa e não soma de novo.", false);
+    if (btn) btn.disabled = false;
+  }
+}
+function mostrarPedidoFotos(lista) {
+  $("pedido-fotos").innerHTML = `
+    <h3 style="color:#f2c14e;margin:16px 0 4px">📷 Foto dos produtos sem imagem</h3>
+    <p class="ajuda" style="font-size:16px">Envie a foto de cada um
+    ${cloudinaryNota.configurado
+      ? "(sobe pro Cloudinary e já aparece no cardápio)"
+      : "(Cloudinary não configurado: cole o link da imagem, ou configure em ⚙️ Ajustes)"}.
+    Pode <b>pular</b> e colocar a foto depois na aba 🍺 Produtos.</p>
+    ${lista.map(p => `<div class="foto-linha" id="foto-${p.id}">
+      <b style="font-size:20px">${esc(p.nome)}</b>
+      <label>Foto do aparelho</label>
+      <input type="file" accept="image/*" id="foto-arquivo-${p.id}">
+      <label>Ou link da imagem</label>
+      <input id="foto-link-${p.id}" placeholder="https://...">
+      <div class="foto-acoes">
+        <button class="btn-caixa" onclick="enviarFotoProduto('${p.id}')">📷 Enviar foto</button>
+        <button class="btn-ajuste" onclick="pularFotoProduto('${p.id}')">Pular por agora</button>
+      </div>
+    </div>`).join("")}
+    <button class="btn-secundario" onclick="pularTodasFotos()">Pular todas as fotos</button>`;
+  $("pedido-fotos").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function pularFotoProduto(id) {
+  const linha = $("foto-" + id);
+  if (linha) linha.remove();
+  if (!$("pedido-fotos").querySelector(".foto-linha"))
+    $("pedido-fotos").innerHTML = "";
+}
+function pularTodasFotos() {
+  $("pedido-fotos").innerHTML = "";
+  mostrarMsg("msg-nota", "Fotos puladas. Quando quiser, coloque a foto " +
+    "do produto na aba 🍺 Produtos.", true);
+}
+async function enviarFotoProduto(id) {
+  const arquivo = ($("foto-arquivo-" + id).files || [])[0];
+  let url = $("foto-link-" + id).value.trim();
+  try {
+    if (arquivo) {
+      if (!cloudinaryNota.configurado) {
+        alert("Cloudinary não configurado ainda: preencha cloud name + " +
+          "preset unsigned em ⚙️ Ajustes, ou cole o link da imagem.");
+        return;
+      }
+      const corpo = new FormData();
+      corpo.append("file", arquivo);
+      corpo.append("upload_preset", cloudinaryNota.upload_preset);
+      const r = await fetch("https://api.cloudinary.com/v1_1/" +
+        encodeURIComponent(cloudinaryNota.cloud_name) + "/image/upload",
+        { method: "POST", body: corpo });
+      const d = await r.json();
+      if (!r.ok || !d.secure_url)
+        throw new Error((d.error && d.error.message) || "upload recusado");
+      url = d.secure_url;
+    }
+    if (!url) { alert("Escolha a foto ou cole o link da imagem."); return; }
+    const r = await fetch("/api/dono/produtos/" + id,
+      { method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ imagem: url }) });
+    if (r.status === 401) { location.href = "/dono"; return; }
+    const d = await r.json();
+    if (!d.ok) { alert(d.erro || "Não deu pra salvar a foto."); return; }
+    pularFotoProduto(id);
+    mostrarMsg("msg-nota", "✅ Foto salva! Já aparece no cardápio.", true);
+    carregarEstoque();
+  } catch (e) {
+    alert("Não consegui enviar a foto (" + e.message + "). Confira o " +
+      "Cloudinary em ⚙️ Ajustes ou cole o link da imagem.");
+  }
+}
+async function carregarNotasEntrada() {
+  const caixa = $("nota-historico");
+  if (!caixa) return;
+  try {
+    const r = await fetch("/api/dono/notas-entrada");
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!(d.compras || []).length) { caixa.innerHTML = ""; return; }
+    caixa.innerHTML = "<b>Últimas notas de entrada:</b><br>" +
+      d.compras.map(c => {
+        const data = c.data ? c.data.split("-").reverse().join("/") : "";
+        return `🧾 ${esc(data)} ${esc(c.fornecedor || "Fornecedor")}` +
+          `${c.numero ? " · NF-e nº " + esc(c.numero) : ""}` +
+          ` · ${real(c.total || 0)} · ${(c.itens || []).length} item(ns)` +
+          `${c.tem_arquivo
+            ? ` · <a href="/api/dono/notas-entrada/${c.id}/arquivo">baixar arquivo</a>`
+            : ""}`;
+      }).join("<br>");
+  } catch (e) {}
+}
+
+
+// ---- Notificações push (Web Push) neste aparelho ----------------------
+// Permissão do navegador SÓ é pedida no clique do botão. Abrir o painel
+// só confere o estado (configurado? já ativado neste aparelho?).
+let pushConfig = null, pushAssinatura = null;
+function pushSuportado() {
+  return "serviceWorker" in navigator && "PushManager" in window
+    && "Notification" in window;
+}
+function chavePublicaParaBytes(base64) {
+  const resto = "=".repeat((4 - base64.length % 4) % 4);
+  const texto = (base64 + resto).replace(/-/g, "+").replace(/_/g, "/");
+  const bruto = atob(texto);
+  const bytes = new Uint8Array(bruto.length);
+  for (let i = 0; i < bruto.length; i++) bytes[i] = bruto.charCodeAt(i);
+  return bytes;
+}
+function mostrarEstadoPush() {
+  const btn = $("btn-push"), status = $("push-status");
+  if (!btn) return;
+  btn.classList.remove("ativo");
+  if (!pushSuportado()) {
+    btn.textContent = "🔕 Notificações não suportadas neste navegador";
+    btn.disabled = true;
+    const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    status.textContent = iphone && !pushInstalado()
+      ? "No iPhone: toque em Compartilhar → Adicionar à Tela de Início, " +
+        "abra o app instalado e ative as notificações por lá."
+      : "Use um navegador atualizado (Chrome/Android ou o app instalado).";
+    return;
+  }
+  btn.disabled = false;
+  if (pushConfig && !pushConfig.configurado) {
+    btn.textContent = "🔕 Ativar notificações neste aparelho";
+    status.textContent = "⚠️ Falta configurar as notificações no servidor " +
+      "(variáveis VAPID no Render — ver README). Por enquanto o aviso " +
+      "sonoro aqui da tela continua valendo.";
+    return;
+  }
+  if (Notification.permission === "denied") {
+    btn.textContent = "🔕 Notificações bloqueadas neste aparelho";
+    status.textContent = "Você bloqueou as notificações deste site. " +
+      "Libere nas configurações do navegador/aparelho e volte aqui.";
+    return;
+  }
+  if (pushAssinatura) {
+    btn.textContent = "🔔 Notificações ativadas neste aparelho — tocar pra desativar";
+    btn.classList.add("ativo");
+    status.textContent = "Pedido novo e pagamento aprovado avisam neste " +
+      "aparelho, mesmo com o painel fechado. Som e vibração são do aparelho.";
+  } else {
+    btn.textContent = "🔕 Ativar notificações neste aparelho";
+    status.textContent = "Avisa pedido novo e pagamento aprovado neste " +
+      "aparelho, mesmo com o painel fechado.";
+  }
+}
+function pushInstalado() {
+  return window.matchMedia("(display-mode: standalone)").matches
+    || window.navigator.standalone;
+}
+async function atualizarEstadoPush() {
+  try {
+    const r = await fetch("/api/dono/push");
+    if (r.status === 401) { location.href = "/dono"; return; }
+    pushConfig = await r.json();
+  } catch (e) { pushConfig = null; }
+  if (pushSuportado()) {
+    try {
+      const registro = await navigator.serviceWorker.register("/sw.js");
+      pushAssinatura = await registro.pushManager.getSubscription();
+    } catch (e) { pushAssinatura = null; }
+  }
+  mostrarEstadoPush();
+}
+async function alternarPush() {
+  const status = $("push-status");
+  try {
+    if (!pushConfig) await atualizarEstadoPush();
+    if (pushConfig && !pushConfig.configurado) {
+      mostrarEstadoPush();
+      alert("Falta configurar as notificações no servidor: variáveis " +
+        "VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY e VAPID_SUBJECT no ambiente " +
+        "(Render > Environment). Depois reinicie o serviço e ative aqui.");
+      return;
+    }
+    if (!pushSuportado()) { mostrarEstadoPush(); return; }
+    const registro = await navigator.serviceWorker.register("/sw.js");
+    await navigator.serviceWorker.ready;
+    const atual = await registro.pushManager.getSubscription();
+    if (atual) {  // desativar neste aparelho
+      await fetch("/api/dono/push/assinatura/remover",
+        { method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ endpoint: atual.endpoint }) });
+      await atual.unsubscribe();
+      pushAssinatura = null;
+      mostrarEstadoPush();
+      return;
+    }
+    const permissao = await Notification.requestPermission();
+    if (permissao !== "granted") {
+      pushAssinatura = null;
+      mostrarEstadoPush();
+      if (permissao === "denied")
+        alert("Notificações bloqueadas neste aparelho. Libere nas " +
+          "configurações do navegador/aparelho pra poder ativar.");
+      return;
+    }
+    const assinatura = await registro.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: chavePublicaParaBytes(pushConfig.public_key)
+    });
+    const r = await fetch("/api/dono/push/assinatura",
+      { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscription: assinatura.toJSON() }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) {
+      await assinatura.unsubscribe().catch(() => {});
+      throw new Error(d.erro || "o servidor não guardou a assinatura");
+    }
+    pushAssinatura = assinatura;
+    mostrarEstadoPush();
+  } catch (e) {
+    if (status) status.textContent = "⚠️ Não deu pra mexer nas " +
+      "notificações agora: " + e.message;
+  }
+}
+
+carregarPedidos();
+carregarMesas();
+atualizarEstadoPush();
+setInterval(carregarPedidos, 5000);
+setInterval(carregarMesas, 5000);
+</script>
+<style>body.modo-claro{background:#fff!important;color:#111!important}body.modo-claro .card,body.modo-claro .painel,body.modo-claro section,body.modo-claro header,body.modo-claro footer{background:#fff!important;color:#111!important;border-color:#ddd!important}body.modo-escuro{background:#0c0c0d!important;color:#f5f5f5!important}body.modo-escuro .card,body.modo-escuro .painel,body.modo-escuro section,body.modo-escuro header,body.modo-escuro footer{background:#17181a!important;color:#f5f5f5!important;border-color:#333!important}#btnTema{position:fixed;right:14px;bottom:14px;z-index:9999;border-radius:999px;padding:10px 14px;border:1px solid #888;background:#fff;color:#111;font-weight:700}</style><button id="btnTema" type="button">☀️ White</button><script>(function(){var t=localStorage.getItem("temaCardapio")||"escuro";function ap(){document.body.classList.toggle("modo-claro",t==="claro");document.body.classList.toggle("modo-escuro",t!=="claro");document.getElementById("btnTema").textContent=t==="claro"?"🌙 Dark":"☀️ White";localStorage.setItem("temaCardapio",t)}document.getElementById("btnTema").onclick=function(){t=t==="claro"?"escuro":"claro";ap()};ap()})();</script></body>
+</html>
